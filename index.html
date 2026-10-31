@@ -355,7 +355,8 @@
     <div class="filter-container">
       <label for="monthSelect">Mês de Consulta:</label>
       <select id="monthSelect" onchange="updateDashboard(this.value)">
-        <option value="09/2026" selected>09/2026 (Setembro)</option>
+        <option value="10/2026" selected>10/2026 (Outubro)</option>
+        <option value="09/2026">09/2026 (Setembro)</option>
         <option value="08/2026">08/2026 (Agosto)</option>
       </select>
     </div>
@@ -404,9 +405,9 @@
       <div class="kpi-sub">Vol. Entrada</div>
     </div>
     <div class="kpi-card glass-card red">
-      <div class="kpi-title">Devolução Planta Joinville</div>
+      <div class="kpi-title" id="kpiDevPlantaTitle">Devolução Planta</div>
       <div class="kpi-value" id="kpiDevPlanta">0</div>
-      <div class="kpi-sub">Vol. Saída</div>
+      <div class="kpi-sub" id="kpiDevPlantaSub">Vol. Saída</div>
     </div>
   </div>
 
@@ -487,6 +488,69 @@
   Chart.register(ChartDataLabels);
 
   const db = {
+    "10/2026": {
+      recTotal: 18351, expTotal: 16912,
+      acuracia: "100%", acuraciaSub: "Físico vs Contábil",
+      desembTotal: 435, desembSub: "Média: 17/dia (25 dias)",
+      recSub: "Total de Entradas", expSub: "Total Saídas",
+      malhaSaida: 261, malhaSaidaSub: "Vol. Saída",
+      malhaEntrada: 182, malhaEntradaSub: "Vol. Entrada",
+      devCliente: 348, devPlanta: 143,
+      devPlantaTitle: "Devolução Plantas", devPlantaSub: "Joinville: 78 | Rio Claro: 65",
+      daily: [
+        { label: "01/10", rec: 452, exp: 288 },
+        { label: "02/10", rec: 664, exp: 32 },
+        { label: "05/10", rec: 799, exp: 143 },
+        { label: "06/10", rec: 173, exp: 63 },
+        { label: "07/10", rec: 197, exp: 1 },
+        { label: "08/10", rec: 0, exp: 1969 },
+        { label: "09/10", rec: 160, exp: 994 },
+        { label: "10/10", rec: 598, exp: 120 },
+        { label: "13/10", rec: 845, exp: 1577 },
+        { label: "14/10", rec: 840, exp: 878 },
+        { label: "15/10", rec: 814, exp: 587 },
+        { label: "16/10", rec: 839, exp: 744 },
+        { label: "17/10", rec: 1318, exp: 298 },
+        { label: "19/10", rec: 710, exp: 1202 },
+        { label: "20/10", rec: 1527, exp: 827 },
+        { label: "21/10", rec: 1331, exp: 845 },
+        { label: "22/10", rec: 566, exp: 522 },
+        { label: "23/10", rec: 719, exp: 623 },
+        { label: "24/10", rec: 839, exp: 314 },
+        { label: "26/10", rec: 657, exp: 823 },
+        { label: "27/10", rec: 545, exp: 532 },
+        { label: "28/10", rec: 1221, exp: 934 },
+        { label: "29/10", rec: 803, exp: 907 },
+        { label: "30/10", rec: 800, exp: 788 },
+        { label: "31/10", rec: 934, exp: 901 }
+      ],
+      recPlantas: [
+        { name: "Joinville", qty: 11034, pctNum: 60.13, pctStr: "60.13%" },
+        { name: "Rio Claro", qty: 7317, pctNum: 39.87, pctStr: "39.87%" },
+        { name: "Manaus", qty: 0, pctNum: 0.00, pctStr: "0.00%" }
+      ],
+      expPlantas: [
+        { name: "Joinville", qty: 9755, pctNum: 57.68, pctStr: "57.68%" },
+        { name: "Rio Claro", qty: 6757, pctNum: 39.95, pctStr: "39.95%" },
+        { name: "Manaus", qty: 400, pctNum: 2.37, pctStr: "2.37%" }
+      ],
+      recMedias: { geral: 765, joinville: 460, rioClaro: 305, manaus: 0 },
+      expMedias: { geral: 676, joinville: 390, rioClaro: 270, manaus: 16 },
+      familias: [
+        { name: "Refrigerador", exp: 7852, rec: 9039, pctExp: "46.43%" },
+        { name: "Lavadora", exp: 4089, rec: 4607, pctExp: "24.18%" },
+        { name: "Fogão", exp: 2045, rec: 2078, pctExp: "12.09%" },
+        { name: "Freezer", exp: 1756, rec: 1650, pctExp: "10.38%" },
+        { name: "Forno", exp: 360, rec: 425, pctExp: "2.13%" },
+        { name: "Cooktop", exp: 246, rec: 207, pctExp: "1.45%" },
+        { name: "L.Louça", exp: 246, rec: 0, pctExp: "1.45%" },
+        { name: "M.Ondas", exp: 151, rec: 0, pctExp: "0.89%" },
+        { name: "Frigobar", exp: 86, rec: 225, pctExp: "0.51%" },
+        { name: "Cervejeira", exp: 61, rec: 120, pctExp: "0.36%" },
+        { name: "Secadora", exp: 17, rec: 0, pctExp: "0.10%" },
+        { name: "Arcondicionado", exp: 3, rec: 0, pctExp: "0.02%" }
+      ]
+    },
     "09/2026": {
       recTotal: 16125, expTotal: 14665,
       acuracia: "100%", acuraciaSub: "Físico vs Contábil",
@@ -495,6 +559,7 @@
       malhaSaida: 102, malhaSaidaSub: "Vol. Saída",
       malhaEntrada: 252, malhaEntradaSub: "Vol. Entrada",
       devCliente: 394, devPlanta: 100,
+      devPlantaTitle: "Devolução Planta Joinville", devPlantaSub: "Vol. Saída",
       daily: [
         { label: "01/09", rec: 214, exp: 64 },
         { label: "02/09", rec: 797, exp: 352 },
@@ -556,6 +621,7 @@
       malhaSaida: 172, malhaSaidaSub: "Vol. Saída (4 Transp.)",
       malhaEntrada: 332, malhaEntradaSub: "Vol. Entrada (2 Transp.)",
       devCliente: 404, devPlanta: 253,
+      devPlantaTitle: "Devolução Planta", devPlantaSub: "Vol. Saída",
       daily: [
         { label: "03/08", rec: 754, exp: 617 },
         { label: "04/08", rec: 1094, exp: 384 },
@@ -714,6 +780,7 @@
       familyChart.destroy();
     }
 
+    // Ordenação estrita decrescente por Saídas
     const sortedFamilias = [...familiasData].sort((a, b) => b.exp - a.exp);
 
     const labels = sortedFamilias.map(f => f.name);
@@ -814,6 +881,8 @@
     document.getElementById('kpiMalhaEntradaSub').innerText = data.malhaEntradaSub;
     document.getElementById('kpiDevCliente').innerText = fmt(data.devCliente);
     document.getElementById('kpiDevPlanta').innerText = fmt(data.devPlanta);
+    document.getElementById('kpiDevPlantaTitle').innerText = data.devPlantaTitle || "Devolução Planta";
+    document.getElementById('kpiDevPlantaSub').innerText = data.devPlantaSub || "Vol. Saída";
 
     // TICKER
     const buildItems = () => data.familias.map(f => `
@@ -878,8 +947,8 @@
       <div class="media-item"><span>Manaus</span><strong>${fmt(data.recMedias.manaus)}</strong></div>`;
   }
 
-  // Inicializar com Setembro
-  updateDashboard('09/2026');
+  // Inicializar com Outubro
+  updateDashboard('10/2026');
 </script>
 
 </body>
