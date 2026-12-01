@@ -355,7 +355,8 @@
     <div class="filter-container">
       <label for="monthSelect">Mês de Consulta:</label>
       <select id="monthSelect" onchange="updateDashboard(this.value)">
-        <option value="10/2026" selected>10/2026 (Outubro)</option>
+        <option value="11/2026" selected>11/2026 (Novembro)</option>
+        <option value="10/2026">10/2026 (Outubro)</option>
         <option value="09/2026">09/2026 (Setembro)</option>
         <option value="08/2026">08/2026 (Agosto)</option>
       </select>
@@ -488,6 +489,68 @@
   Chart.register(ChartDataLabels);
 
   const db = {
+    "11/2026": {
+      recTotal: 22994, expTotal: 32146,
+      acuracia: "100%", acuraciaSub: "Físico vs Contábil",
+      desembTotal: 1090, desembSub: "Média: 45/dia (24 dias)",
+      recSub: "Total de Entradas", expSub: "Total Saídas",
+      malhaSaida: 261, malhaSaidaSub: "Vol. Saída",
+      malhaEntrada: 182, malhaEntradaSub: "Vol. Entrada",
+      devCliente: 355, devPlanta: 180,
+      devPlantaTitle: "Devolução Planta Joinville", devPlantaSub: "Vol. Saída",
+      daily: [
+        { label: "03/11", rec: 1352, exp: 1429 },
+        { label: "04/11", rec: 1727, exp: 1331 },
+        { label: "05/11", rec: 994, exp: 1121 },
+        { label: "06/11", rec: 662, exp: 814 },
+        { label: "09/11", rec: 816, exp: 1678 },
+        { label: "10/11", rec: 994, exp: 975 },
+        { label: "11/11", rec: 1114, exp: 1384 },
+        { label: "12/11", rec: 1235, exp: 1422 },
+        { label: "13/11", rec: 721, exp: 1291 },
+        { label: "14/11", rec: 491, exp: 559 },
+        { label: "16/11", rec: 1081, exp: 1062 },
+        { label: "17/11", rec: -3, exp: 835 },
+        { label: "18/11", rec: 860, exp: 1444 },
+        { label: "19/11", rec: 1846, exp: 724 },
+        { label: "20/11", rec: 1688, exp: 653 },
+        { label: "21/11", rec: 921, exp: 1135 },
+        { label: "23/11", rec: 1612, exp: 1362 },
+        { label: "24/11", rec: 1114, exp: 1717 },
+        { label: "25/11", rec: 1625, exp: 1350 },
+        { label: "26/11", rec: 1438, exp: 1328 },
+        { label: "27/11", rec: 318, exp: 1897 },
+        { label: "28/11", rec: 170, exp: 2336 },
+        { label: "29/11", rec: 0, exp: 2101 },
+        { label: "30/11", rec: 218, exp: 2198 }
+      ],
+      recPlantas: [
+        { name: "Joinville", qty: 11897, pctNum: 51.74, pctStr: "51.74%" },
+        { name: "Rio Claro", qty: 11097, pctNum: 48.26, pctStr: "48.26%" },
+        { name: "Manaus", qty: 0, pctNum: 0.00, pctStr: "0.00%" }
+      ],
+      expPlantas: [
+        { name: "Joinville", qty: 18256, pctNum: 56.79, pctStr: "56.79%" },
+        { name: "Rio Claro", qty: 12809, pctNum: 39.85, pctStr: "39.85%" },
+        { name: "Manaus", qty: 1081, pctNum: 3.36, pctStr: "3.36%" }
+      ],
+      recMedias: { geral: 1000, joinville: 517, rioClaro: 482, manaus: 0 },
+      expMedias: { geral: 1339, joinville: 761, rioClaro: 534, manaus: 45 },
+      familias: [
+        { name: "Refrigerador", exp: 14935, rec: 9232, pctExp: "46.46%" },
+        { name: "Lavadora", exp: 7779, rec: 7078, pctExp: "24.20%" },
+        { name: "Fogão", exp: 3828, rec: 3318, pctExp: "11.91%" },
+        { name: "Freezer", exp: 2637, rec: 2261, pctExp: "8.20%" },
+        { name: "Forno", exp: 749, rec: 233, pctExp: "2.33%" },
+        { name: "L.Louça", exp: 606, rec: 0, pctExp: "1.89%" },
+        { name: "Cervejeira", exp: 418, rec: 315, pctExp: "1.30%" },
+        { name: "Cooktop", exp: 416, rec: 468, pctExp: "1.29%" },
+        { name: "M.Ondas", exp: 396, rec: 0, pctExp: "1.23%" },
+        { name: "Frigobar", exp: 266, rec: 89, pctExp: "0.83%" },
+        { name: "Arcondicionado", exp: 79, rec: 0, pctExp: "0.25%" },
+        { name: "Secadora", exp: 37, rec: 0, pctExp: "0.12%" }
+      ]
+    },
     "10/2026": {
       recTotal: 18351, expTotal: 16912,
       acuracia: "100%", acuraciaSub: "Físico vs Contábil",
@@ -947,8 +1010,8 @@
       <div class="media-item"><span>Manaus</span><strong>${fmt(data.recMedias.manaus)}</strong></div>`;
   }
 
-  // Inicializar com Outubro
-  updateDashboard('10/2026');
+  // Inicializar com Novembro
+  updateDashboard('11/2026');
 </script>
 
 </body>
