@@ -510,7 +510,7 @@
         { label: "13/11", rec: 721, exp: 1291 },
         { label: "14/11", rec: 491, exp: 559 },
         { label: "16/11", rec: 1081, exp: 1062 },
-        { label: "17/11", rec: -3, exp: 835 },
+        { label: "17/11", rec: 0, exp: 835 },
         { label: "18/11", rec: 860, exp: 1444 },
         { label: "19/11", rec: 1846, exp: 724 },
         { label: "20/11", rec: 1688, exp: 653 },
@@ -827,6 +827,8 @@
               grid: { display: false }
             },
             y: {
+              min: 0,
+              beginAtZero: true,
               ticks: { color: '#94a3b8', font: { family: 'Google Sans Mono', size: 11 } },
               grid: { display: false }
             }
@@ -843,7 +845,6 @@
       familyChart.destroy();
     }
 
-    // Ordenação estrita decrescente por Saídas
     const sortedFamilias = [...familiasData].sort((a, b) => b.exp - a.exp);
 
     const labels = sortedFamilias.map(f => f.name);
