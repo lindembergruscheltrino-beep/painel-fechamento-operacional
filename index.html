@@ -6,7 +6,6 @@
   <title>Fechamento Mensal Alhandra</title>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Plugin Chart.js Datalabels -->
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <style>
     :root {
@@ -236,6 +235,13 @@
       margin-top: 10px;
     }
 
+    .history-chart-box {
+      position: relative;
+      height: 320px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
     /* SEÇÕES COMPARATIVAS */
     .sections-grid {
       display: grid;
@@ -252,7 +258,24 @@
       margin-bottom: 16px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-badge {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
     }
 
     .dot {
@@ -340,6 +363,46 @@
       font-size: 0.9rem;
       color: var(--text-main);
     }
+
+    /* HISTORY SUMMARY STRIP */
+    .history-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    @media (max-width: 900px) { .history-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .history-summary-grid { grid-template-columns: 1fr; } }
+
+    .history-stat {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .history-stat span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .history-stat strong {
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .history-stat small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -415,8 +478,10 @@
   <!-- GRÁFICO DINÂMICO DE EVOLUÇÃO DIÁRIA -->
   <div class="glass-card">
     <div class="section-title">
-      <div class="dot" style="background: var(--accent-cyan)"></div>
-      Evolução Diária de Entradas vs Saídas
+      <div class="section-title-left">
+        <div class="dot" style="background: var(--accent-cyan)"></div>
+        Evolução Diária de Entradas vs Saídas
+      </div>
     </div>
     <div class="chart-container-box">
       <canvas id="dailyChart"></canvas>
@@ -429,8 +494,10 @@
     <!-- SAÍDAS (EXPEDIÇÕES) -->
     <div class="glass-card">
       <div class="section-title">
-        <div class="dot" style="background: var(--accent-purple)"></div>
-        Expedições (Saídas) por Planta
+        <div class="section-title-left">
+          <div class="dot" style="background: var(--accent-purple)"></div>
+          Expedições (Saídas) por Planta
+        </div>
       </div>
       <table>
         <thead>
@@ -451,8 +518,10 @@
     <!-- ENTRADAS (RECEBIMENTOS) -->
     <div class="glass-card">
       <div class="section-title">
-        <div class="dot" style="background: var(--accent-cyan)"></div>
-        Recebimentos (Entradas) por Planta
+        <div class="section-title-left">
+          <div class="dot" style="background: var(--accent-cyan)"></div>
+          Recebimentos (Entradas) por Planta
+        </div>
       </div>
       <table>
         <thead>
@@ -475,12 +544,29 @@
   <!-- BARRAS HORIZONTAIS: ANÁLISE POR FAMÍLIA -->
   <div class="glass-card">
     <div class="section-title">
-      <div class="dot" style="background: var(--accent-blue)"></div>
-      Análise Por Família
+      <div class="section-title-left">
+        <div class="dot" style="background: var(--accent-blue)"></div>
+        Análise Por Família
+      </div>
     </div>
     <div class="family-chart-box">
       <canvas id="familyChart"></canvas>
     </div>
+  </div>
+
+  <!-- NOVO BLOCO: COMPARATIVO HISTÓRICO MENSAL -->
+  <div class="glass-card">
+    <div class="section-title">
+      <div class="section-title-left">
+        <div class="dot" style="background: var(--accent-green)"></div>
+        Comparativo Histórico Mensal (Visão Acumulada)
+      </div>
+      <span class="section-badge">Visão Fixa • Ago a Nov/2026</span>
+    </div>
+    <div class="history-chart-box">
+      <canvas id="historyChart"></canvas>
+    </div>
+    <div class="history-summary-grid" id="historySummaryGrid"></div>
   </div>
 
 </div>
@@ -742,6 +828,7 @@
 
   let dailyChart = null;
   let familyChart = null;
+  let historyChart = null;
 
   function initOrUpdateDailyChart(dailyData) {
     const ctx = document.getElementById('dailyChart').getContext('2d');
@@ -840,13 +927,9 @@
 
   function initOrUpdateFamilyChart(familiasData) {
     const ctx = document.getElementById('familyChart').getContext('2d');
-    
-    if (familyChart) {
-      familyChart.destroy();
-    }
+    if (familyChart) { familyChart.destroy(); }
 
     const sortedFamilias = [...familiasData].sort((a, b) => b.exp - a.exp);
-
     const labels = sortedFamilias.map(f => f.name);
     const recData = sortedFamilias.map(f => f.rec);
     const expData = sortedFamilias.map(f => f.exp);
@@ -919,6 +1002,139 @@
           },
           y: {
             ticks: { color: '#f8fafc', font: { family: 'Google Sans Mono', size: 11, weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  function renderHistorySection() {
+    const monthKeys = ["08/2026", "09/2026", "10/2026", "11/2026"];
+    const monthLabels = ["Agosto/26", "Setembro/26", "Outubro/26", "Novembro/26"];
+    const recArr = monthKeys.map(k => db[k].recTotal);
+    const expArr = monthKeys.map(k => db[k].expTotal);
+
+    const totalRec = recArr.reduce((a, b) => a + b, 0);
+    const totalExp = expArr.reduce((a, b) => a + b, 0);
+    const saldoTotal = totalRec - totalExp;
+    const avgRec = Math.round(totalRec / monthKeys.length);
+    const avgExp = Math.round(totalExp / monthKeys.length);
+
+    const lastExp = expArr[expArr.length - 1];
+    const prevExp = expArr[expArr.length - 2];
+    const momExpPct = (((lastExp - prevExp) / prevExp) * 100).toFixed(1).replace('.', ',');
+
+    const lastRec = recArr[recArr.length - 1];
+    const prevRec = recArr[recArr.length - 2];
+    const momRecPct = (((lastRec - prevRec) / prevRec) * 100).toFixed(1).replace('.', ',');
+
+    const saldoColor = saldoTotal >= 0 ? '#10b981' : '#f59e0b';
+    const saldoPrefix = saldoTotal >= 0 ? '+' : '';
+
+    document.getElementById('historySummaryGrid').innerHTML = `
+      <div class="history-stat">
+        <span>Acumulado Entradas</span>
+        <strong style="color: var(--accent-cyan);">${fmt(totalRec)} un</strong>
+        <small>Média: ${fmt(avgRec)} un/mês</small>
+      </div>
+      <div class="history-stat">
+        <span>Acumulado Saídas</span>
+        <strong style="color: var(--accent-purple);">${fmt(totalExp)} un</strong>
+        <small>Média: ${fmt(avgExp)} un/mês</small>
+      </div>
+      <div class="history-stat">
+        <span>Saldo Líquido (Entr - Saíd)</span>
+        <strong style="color: ${saldoColor};">${saldoPrefix}${fmt(saldoTotal)} un</strong>
+        <small>Giro de estoque no período</small>
+      </div>
+      <div class="history-stat">
+        <span>Variação Nov vs. Out</span>
+        <strong style="color: #34d399;">+${momExpPct}% Saídas</strong>
+        <small>+${momRecPct}% nas Entradas</small>
+      </div>
+    `;
+
+    const ctx = document.getElementById('historyChart').getContext('2d');
+    if (historyChart) { historyChart.destroy(); }
+
+    historyChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: monthLabels,
+        datasets: [
+          {
+            label: 'Entradas (Recebimento)',
+            data: recArr,
+            backgroundColor: '#06b6d4',
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.55,
+            categoryPercentage: 0.65
+          },
+          {
+            label: 'Saídas (Expedição)',
+            data: expArr,
+            backgroundColor: '#8b5cf6',
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.55,
+            categoryPercentage: 0.65
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'center',
+            labels: {
+              color: '#f8fafc',
+              usePointStyle: true,
+              pointStyle: 'rectRounded',
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 16,
+              font: { family: 'Google Sans Mono', size: 12, weight: '700' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#172033',
+            titleColor: '#f8fafc',
+            bodyColor: '#94a3b8',
+            borderColor: 'rgba(255,255,255,0.1)',
+            borderWidth: 1,
+            callbacks: {
+              afterBody: function(context) {
+                const idx = context[0].dataIndex;
+                const saldoMes = recArr[idx] - expArr[idx];
+                const sinal = saldoMes >= 0 ? '+' : '';
+                return `\nSaldo do mês: ${sinal}${saldoMes.toLocaleString('pt-BR')} un`;
+              }
+            }
+          },
+          datalabels: {
+            anchor: 'end',
+            align: 'top',
+            color: '#f8fafc',
+            font: { family: 'Google Sans Mono', size: 11, weight: '700' },
+            formatter: function(value) {
+              return value.toLocaleString('pt-BR');
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#f8fafc', font: { family: 'Google Sans Mono', size: 11, weight: '700' } },
+            grid: { display: false }
+          },
+          y: {
+            min: 0,
+            beginAtZero: true,
+            grace: '15%',
+            ticks: { color: '#94a3b8', font: { family: 'Google Sans Mono', size: 11 } },
             grid: { display: false }
           }
         }
@@ -1011,7 +1227,8 @@
       <div class="media-item"><span>Manaus</span><strong>${fmt(data.recMedias.manaus)}</strong></div>`;
   }
 
-  // Inicializar com Novembro
+  // Inicializar painel e bloco histórico
+  renderHistorySection();
   updateDashboard('11/2026');
 </script>
 
