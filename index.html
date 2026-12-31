@@ -418,7 +418,8 @@
     <div class="filter-container">
       <label for="monthSelect">Mês de Consulta:</label>
       <select id="monthSelect" onchange="updateDashboard(this.value)">
-        <option value="11/2026" selected>11/2026 (Novembro)</option>
+        <option value="12/2026" selected>12/2026 (Dezembro)</option>
+        <option value="11/2026">11/2026 (Novembro)</option>
         <option value="10/2026">10/2026 (Outubro)</option>
         <option value="09/2026">09/2026 (Setembro)</option>
         <option value="08/2026">08/2026 (Agosto)</option>
@@ -561,7 +562,7 @@
         <div class="dot" style="background: var(--accent-green)"></div>
         Comparativo Histórico Mensal (Visão Acumulada)
       </div>
-      <span class="section-badge">Visão Fixa • Ago a Nov/2026</span>
+      <span class="section-badge">Visão Fixa • Ago a Dez/2026</span>
     </div>
     <div class="history-chart-box">
       <canvas id="historyChart"></canvas>
@@ -575,6 +576,65 @@
   Chart.register(ChartDataLabels);
 
   const db = {
+    "12/2026": {
+      recTotal: 16659, expTotal: 17544,
+      acuracia: "99,94%", acuraciaSub: "Físico vs Contábil",
+      desembTotal: 534, desembSub: "Média: 24/dia (22 dias)",
+      recSub: "Total de Entradas", expSub: "Total Saídas",
+      malhaSaida: 109, malhaSaidaSub: "Vol. Saída",
+      malhaEntrada: 0, malhaEntradaSub: "Vol. Entrada",
+      devCliente: 348, devPlanta: 135,
+      devPlantaTitle: "Devolução Planta / Sucata", devPlantaSub: "Sucata (Vol. Saída)",
+      daily: [
+        { label: "01/12", rec: 1429, exp: 582 },
+        { label: "02/12", rec: 413, exp: 907 },
+        { label: "03/12", rec: 916, exp: 934 },
+        { label: "04/12", rec: 886, exp: 820 },
+        { label: "07/12", rec: 1187, exp: 994 },
+        { label: "08/12", rec: 976, exp: 770 },
+        { label: "09/12", rec: 1079, exp: 906 },
+        { label: "10/12", rec: 1055, exp: 695 },
+        { label: "11/12", rec: 918, exp: 1079 },
+        { label: "12/12", rec: 989, exp: 363 },
+        { label: "14/12", rec: 547, exp: 1494 },
+        { label: "15/12", rec: 735, exp: 881 },
+        { label: "16/12", rec: 545, exp: 910 },
+        { label: "17/12", rec: 755, exp: 921 },
+        { label: "18/12", rec: 930, exp: 723 },
+        { label: "21/12", rec: 535, exp: 791 },
+        { label: "22/12", rec: 499, exp: 862 },
+        { label: "23/12", rec: 583, exp: 857 },
+        { label: "28/12", rec: 428, exp: 893 },
+        { label: "29/12", rec: 483, exp: 555 },
+        { label: "30/12", rec: 771, exp: 340 },
+        { label: "31/12", rec: 0, exp: 267 }
+      ],
+      recPlantas: [
+        { name: "Joinville", qty: 9551, pctNum: 57.33, pctStr: "57.33%" },
+        { name: "Rio Claro", qty: 7108, pctNum: 42.67, pctStr: "42.67%" },
+        { name: "Manaus", qty: 0, pctNum: 0.00, pctStr: "0.00%" }
+      ],
+      expPlantas: [
+        { name: "Joinville", qty: 10309, pctNum: 58.76, pctStr: "58.76%" },
+        { name: "Rio Claro", qty: 7074, pctNum: 40.32, pctStr: "40.32%" },
+        { name: "Manaus", qty: 161, pctNum: 0.92, pctStr: "0.92%" }
+      ],
+      recMedias: { geral: 793, joinville: 455, rioClaro: 338, manaus: 0 },
+      expMedias: { geral: 797, joinville: 469, rioClaro: 322, manaus: 7 },
+      familias: [
+        { name: "Refrigerador", exp: 8598, rec: 8026, pctExp: "49.01%" },
+        { name: "Lavadora", exp: 4676, rec: 4397, pctExp: "26.65%" },
+        { name: "Fogão", exp: 1939, rec: 2170, pctExp: "11.05%" },
+        { name: "Freezer", exp: 1477, rec: 1409, pctExp: "8.42%" },
+        { name: "Forno", exp: 288, rec: 135, pctExp: "1.64%" },
+        { name: "Cooktop", exp: 155, rec: 406, pctExp: "0.88%" },
+        { name: "M.Ondas", exp: 152, rec: 0, pctExp: "0.87%" },
+        { name: "Cervejeira", exp: 122, rec: 61, pctExp: "0.70%" },
+        { name: "Frigobar", exp: 112, rec: 55, pctExp: "0.64%" },
+        { name: "Secadora", exp: 16, rec: 0, pctExp: "0.09%" },
+        { name: "L.Louça", exp: 9, rec: 0, pctExp: "0.05%" }
+      ]
+    },
     "11/2026": {
       recTotal: 22994, expTotal: 32146,
       acuracia: "100%", acuraciaSub: "Físico vs Contábil",
@@ -1010,8 +1070,8 @@
   }
 
   function renderHistorySection() {
-    const monthKeys = ["08/2026", "09/2026", "10/2026", "11/2026"];
-    const monthLabels = ["Agosto/26", "Setembro/26", "Outubro/26", "Novembro/26"];
+    const monthKeys = ["08/2026", "09/2026", "10/2026", "11/2026", "12/2026"];
+    const monthLabels = ["Agosto/26", "Setembro/26", "Outubro/26", "Novembro/26", "Dezembro/26"];
     const recArr = monthKeys.map(k => db[k].recTotal);
     const expArr = monthKeys.map(k => db[k].expTotal);
 
@@ -1023,14 +1083,19 @@
 
     const lastExp = expArr[expArr.length - 1];
     const prevExp = expArr[expArr.length - 2];
-    const momExpPct = (((lastExp - prevExp) / prevExp) * 100).toFixed(1).replace('.', ',');
+    const momExpVal = (((lastExp - prevExp) / prevExp) * 100);
+    const momExpSign = momExpVal >= 0 ? '+' : '';
+    const momExpPct = momExpSign + momExpVal.toFixed(1).replace('.', ',');
 
     const lastRec = recArr[recArr.length - 1];
     const prevRec = recArr[recArr.length - 2];
-    const momRecPct = (((lastRec - prevRec) / prevRec) * 100).toFixed(1).replace('.', ',');
+    const momRecVal = (((lastRec - prevRec) / prevRec) * 100);
+    const momRecSign = momRecVal >= 0 ? '+' : '';
+    const momRecPct = momRecSign + momRecVal.toFixed(1).replace('.', ',');
 
     const saldoColor = saldoTotal >= 0 ? '#10b981' : '#f59e0b';
     const saldoPrefix = saldoTotal >= 0 ? '+' : '';
+    const momColor = momExpVal >= 0 ? '#34d399' : '#f87171';
 
     document.getElementById('historySummaryGrid').innerHTML = `
       <div class="history-stat">
@@ -1049,9 +1114,9 @@
         <small>Giro de estoque no período</small>
       </div>
       <div class="history-stat">
-        <span>Variação Nov vs. Out</span>
-        <strong style="color: #34d399;">+${momExpPct}% Saídas</strong>
-        <small>+${momRecPct}% nas Entradas</small>
+        <span>Variação Dez vs. Nov</span>
+        <strong style="color: ${momColor};">${momExpPct}% Saídas</strong>
+        <small>${momRecPct}% nas Entradas</small>
       </div>
     `;
 
@@ -1227,11 +1292,10 @@
       <div class="media-item"><span>Manaus</span><strong>${fmt(data.recMedias.manaus)}</strong></div>`;
   }
 
-  // Inicializar painel e bloco histórico diretamente
+  // Inicializar painel e bloco histórico com Dezembro/2026
   renderHistorySection();
-  updateDashboard('11/2026');
+  updateDashboard('12/2026');
 </script>
 
 </body>
 </html>
-
