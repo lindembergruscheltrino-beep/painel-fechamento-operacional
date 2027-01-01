@@ -946,6 +946,14 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: {
+              left: 18,
+              right: 12,
+              top: 8,
+              bottom: 4
+            }
+          },
           plugins: {
             legend: {
               position: 'top',
@@ -976,7 +984,11 @@
             y: {
               min: 0,
               beginAtZero: true,
-              ticks: { color: '#94a3b8', font: { family: 'Google Sans Mono', size: 11 } },
+              ticks: {
+                color: '#94a3b8',
+                padding: 8,
+                font: { family: 'Google Sans Mono', size: 11 }
+              },
               grid: { display: false }
             }
           }
